@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makiety Panelu PV</title>
+<meta name="description" content="Wariant A panelu monitoringu instalacji fotowoltaicznych SPR Polska i cztery jego rozwinięcia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1B182E; --ink-2:#45425A; --muted:#6E6C80; --line:#E2E2E9; --paper:#ECECF0; --surface:#fff; --orange:#EF7421; --orange-d:#D2600F; --sun:#F1C338; --blue:#1F427F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Manrope", system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+  .hero { color: #fff; padding: 40px 0 56px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 86% 108%, #FFE9A8 0 46px, rgba(241,195,56,.55) 48px, rgba(239,116,33,.25) 160px, transparent 340px),
+      linear-gradient(180deg, #1B182E 0%, #29223F 55%, #5A3446 85%, #C9622E 100%); }
+  .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; }
+  .brand svg { width: 36px; height: 36px; }
+  .hero h1 { font-size: 52px; line-height: 1.04; letter-spacing: -.03em; margin: 40px 0 14px; font-weight: 800; max-width: 16ch; }
+  .hero p { margin: 0; max-width: 62ch; color: rgba(255,255,255,.82); font-size: 16.5px; }
+  .hero .ver { margin-top: 18px; font-size: 13.5px; color: rgba(255,255,255,.6); }
+  .who { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .who span { border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
+
+  h2 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 8px; font-weight: 800; }
+  .lead { margin: 0 0 26px; max-width: 70ch; color: var(--ink-2); font-size: 16px; }
+  section.blk { padding: 56px 0 8px; }
+
+  .variants { display: grid; gap: 22px; }
+  .v { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .v-shot { position: relative; background: #DADAE2; border-right: 1px solid var(--line); }
+  .v-shot .desk { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; }
+  .v-shot iframe.d { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .5)); pointer-events: none; }
+  .v-shot .ph { position: absolute; right: 14px; bottom: 14px; width: 118px; height: 240px; border-radius: 18px; border: 5px solid var(--ink); overflow: hidden; background: #fff; box-shadow: 0 12px 28px -10px rgba(0,0,0,.45); }
+  .v-shot .ph iframe { width: 390px; height: 800px; border: 0; transform: scale(.277); transform-origin: 0 0; pointer-events: none; }
+  .v-body { padding: 26px 28px 26px; display: flex; flex-direction: column; gap: 12px; }
+  .v-letter { width: 40px; height: 40px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .v-body h3 { margin: 0; font-size: 22px; letter-spacing: -.01em; line-height: 1.2; }
+  .v-body p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .v-for { font-size: 14px; color: var(--ink); }
+  .v-for b { font-weight: 700; }
+  .v-body ul { margin: 0; padding: 0 0 0 18px; color: var(--ink-2); font-size: 14.5px; display: grid; gap: 4px; }
+  .v-act { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 6px; font-weight: 700; text-decoration: none; font-size: 14.5px; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+  .btn:hover { border-color: var(--ink-2); }
+  .btn.pri { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+  .btn.pri:hover { background: var(--orange-d); }
+
+  .cmp-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  table.cmp { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+  .cmp th, .cmp td { padding: 12px 14px; border-bottom: 1px solid #EEEEF3; text-align: left; vertical-align: top; }
+  .cmp thead th { font-size: 13px; color: var(--muted); background: #FAFAFC; }
+  .cmp thead th b { display: block; color: var(--ink); font-size: 14px; }
+  .cmp tbody th { font-weight: 700; white-space: nowrap; }
+  .cmp tr:last-child td, .cmp tr:last-child th { border-bottom: 0; }
+  .lvl { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
+  .lvl i { width: 9px; height: 9px; border-radius: 50%; background: #DCDCE4; }
+  .lvl i.on { background: var(--ink); }
+
+  .common { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .common div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .common h3 { margin: 0 0 4px; font-size: 16px; }
+  .common p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+  .qs { counter-reset: q; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 900px; }
+  .qs li { counter-increment: q; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px 16px 62px; position: relative; }
+  .qs li::before { content: counter(q); position: absolute; left: 20px; top: 15px; width: 28px; height: 28px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+  .qs b { display: block; }
+  .qs span { color: var(--ink-2); font-size: 14.5px; }
+  footer { padding: 48px 0 60px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .v { grid-template-columns: 1fr; }
+    .v-shot { border-right: 0; border-bottom: 1px solid var(--line); }
+    .common { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    .hero h1 { font-size: 36px; }
+    h2 { font-size: 24px; }
+    .v-body { padding: 20px 18px; }
+    .v-shot .ph { width: 92px; height: 188px; border-width: 4px; border-radius: 14px; }
+    .v-shot .ph iframe { transform: scale(.215); }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#E0322A" id="rays"></g><circle cx="20" cy="20" r="10.5" fill="#F5D20F"/></svg>SPR Polska</div>
+    <h1>Panel PV: wariant A i cztery rozwinięcia</h1>
+    <p>Zostawiliśmy wariant A, wzorowany na FusionSolar. Pozostałe cztery wyglądają tak samo jak A, ale każdy rozwija go w inną stronę: pulpit, mapa Google, praca nadzoru i IT, aplikacja na telefon. Wszystkie mają raporty i powiadomienia WhatsApp.</p>
+    <div class="who" aria-label="Dla kogo jest panel"><span>Osoba nadzorująca prace</span><span>Dział IT</span><span>Właściciel firmy</span></div>
+    <p class="ver">Wersja 3, 11 grudnia 2026. Makiety są klikalne, dane instalacji są wymyślone.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="blk" id="warianty">
+    <h2>Warianty</h2>
+    <p class="lead">Kliknij „Otwórz makietę”, żeby przejść po ekranach. Rozwinięcia B–E można łączyć ze sobą, bo wszystkie wychodzą z tego samego wariantu A.</p>
+    <div class="variants" id="variants"></div>
+  </section>
+
+  <section class="blk" id="porownanie">
+    <h2>Porównanie</h2>
+    <p class="lead">Kropki pokazują, jak dobrze wariant pasuje do danej osoby lub sytuacji. To nasza ocena, do dyskusji.</p>
+    <div class="cmp-wrap"><table class="cmp" id="cmp"></table></div>
+  </section>
+
+  <section class="blk" id="wspolne">
+    <h2>Wspólne dla wszystkich wariantów</h2>
+    <p class="lead">Wybór wariantu zmienia wygląd i układ. Zakres funkcji jest ten sam.</p>
+    <div class="common">
+      <div><h3>Statusy i ocena produkcji</h3><p>OK, do sprawdzenia, awaria, brak danych, brak mocy kWp. Produkcja porównywana z oczekiwaną z PVGIS, średnio z 7 dni.</p></div>
+      <div><h3>Lista instalacji</h3><p>Kolumny jak w FusionSolar, filtry po producencie i statusie, wyszukiwarka, eksport do Excela.</p></div>
+      <div><h3>Szczegóły instalacji</h3><p>Wykres produkcji na tle oczekiwanej, falowniki, alarmy z portalu i wysyłka do serwisu na WhatsApp.</p></div>
+      <div><h3>Raporty</h3><p>Tygodniowy dla nadzoru, miesięczny dla właściciela, raport dla klienta, alerty i czas reakcji, eksport danych. PDF, Excel, CSV, wysyłka automatyczna.</p></div>
+      <div><h3>Powiadomienia WhatsApp</h3><p>Grupy odbiorców: serwis, nadzór, właściciel, IT. Każda grupa dostaje tylko to, czego potrzebuje. Cisza nocna.</p></div>
+      <div><h3>Mapy Google</h3><p>Mapy w wariantach to Mapy Google. Z mapy można otworzyć nawigację do instalacji albo całą trasę wyjazdu serwisu.</p></div>
+      <div><h3>Bezpieczeństwo</h3><p>Logowanie i role: administrator, serwis, podgląd. Ustawienia progów i użytkowników w panelu admina.</p></div>
+    </div>
+  </section>
+
+  <section class="blk" id="pytania">
+    <h2>Pytania do Państwa</h2>
+    <p class="lead">Wystarczy krótka odpowiedź przy każdym punkcie.</p>
+    <ol class="qs">
+      <li><b>Który wariant, albo jakie połączenie?</b><span>Na przykład: wariant A z pulpitem z wariantu B i mapą z wariantu C.</span></li>
+      <li><b>Numer do WhatsApp</b><span>Powiadomienia wymagają firmowego konta WhatsApp Business zweryfikowanego przez Meta i numeru, który nie jest używany w zwykłej aplikacji WhatsApp. Czy mają Państwo taki numer, czy zakładamy nowy?</span></li>
+      <li><b>Kto ma dostawać jakie wiadomości</b><span>W makietach są cztery grupy: serwis, nadzór, właściciel i IT. Czy ten podział pasuje?</span></li>
+      <li><b>Raporty</b><span>Które raporty są potrzebne na start i kto ma je dostawać automatycznie? Czy raport dla klienta ma mieć logo SPR i dane kontaktowe serwisu?</span></li>
+      <li><b>Wartość energii w złotych</b><span>Do wyliczeń przyjęliśmy jedną średnią cenę 0,62 zł za kWh. Czy podawać wartość w złotych, a jeśli tak, to jaką cenę przyjąć?</span></li>
+      <li><b>Logo</b><span>W makietach jest uproszczony znak słońca. Prosimy o plik logo SPR Polska w SVG albo PNG.</span></li>
+    </ol>
+  </section>
+</main>
+<footer class="wrap">Makiety przygotowane dla SPR Polska. Wszystkie nazwy instalacji, osoby i liczby są przykładowe.</footer>
+
+<script>
+  document.getElementById('rays').innerHTML = Array.from({ length: 14 }, (_, i) => `<path d="M20 1.5 22 9h-4z" transform="rotate(${i * 360 / 14} 20 20)"/>`).join('');
+
+  const V = [
+    { k: 'A', name: 'Jak FusionSolar (baza)', url: 'warianty/a/lista.html', board: 'warianty/a/index.html',
+      text: 'Układ, który serwis już zna z FusionSolar: u góry pasek z liczbami, stan instalacji i alerty, pod spodem duża tabela. Osobne ekrany szczegółów, alertów, raportów i WhatsApp.',
+      who: 'nadzór prac i serwis, którzy codziennie pracują w FusionSolar',
+      pts: ['Najmniej nauki dla obecnych użytkowników', 'Kolumna produkcji względem oczekiwanej z progiem 70%', 'Prezentacja wszystkich ekranów obok siebie'] },
+    { k: 'B', name: 'Pulpit', url: 'warianty/b/index.html',
+      text: 'Wariant A z ekranem startowym jak strona główna FusionSolar, tylko bogatszym: moc i produkcja całej floty na tle oczekiwanej, stan instalacji, mapa Google, najsłabsze instalacje, wartość energii w złotych i stan pobierania danych.',
+      who: 'właściciel firmy i każdy, kto zaczyna dzień od przeglądu',
+      pts: ['Wykres dzień, miesiąc i rok na tle PVGIS', 'Mapa Google ze wszystkimi instalacjami', 'Lista, alerty, raporty i WhatsApp jak w A'] },
+    { k: 'C', name: 'Lista i mapa Google', url: 'warianty/c/index.html',
+      text: 'Lista instalacji z A obok dużej mapy Google. Zaznaczasz instalację na liście albo na mapie, widzisz jej dach na zdjęciu satelitarnym i układasz z problemów trasę wyjazdu serwisu.',
+      who: 'nadzór planujący wyjazdy i serwisanci',
+      pts: ['Instalacje zgrupowane po miejscowościach, po przybliżeniu pojedynczo', 'Trasa z Chojnic otwierana w Mapach Google', 'Wysyłka trasy na WhatsApp'] },
+    { k: 'D', name: 'Nadzór i IT', url: 'warianty/d/index.html',
+      text: 'Wariant A jako narzędzie do codziennej pracy: menu z boku, lista i szczegóły instalacji na jednym ekranie, alerty jako zadania z osobą odpowiedzialną i historią oraz ekran System dla działu IT.',
+      who: 'osoba nadzorująca prace i dział IT',
+      pts: ['Zapisane widoki i obsługa z klawiatury', 'Zadania: nowe, w toku, sprawdzone', 'Przebiegi kolektora, limity portali, tokeny, użytkownicy'] },
+    { k: 'E', name: 'Aplikacja na telefon', url: 'warianty/e/index.html',
+      text: 'Wariant A zaprojektowany najpierw na telefon, jako aplikacja dodana do ekranu głównego. Na start jedno zdanie o stanie instalacji i to, co wymaga reakcji, z przyciskami do zadzwonienia, WhatsApp i nawigacji.',
+      who: 'właściciel i nadzór w terenie',
+      pts: ['Duże przyciski i dolne menu', 'Mapa Google na cały ekran', 'Działa jak aplikacja (PWA)'] }];
+
+  document.getElementById('variants').innerHTML = V.map((v) => `<article class="v" id="w${v.k}" aria-labelledby="h${v.k}">
+    <div class="v-shot"><div class="desk"><iframe class="d" src="${v.url}" title="Podgląd wariantu ${v.k} na komputerze" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="ph"><iframe src="${v.url}" title="Podgląd wariantu ${v.k} na telefonie" loading="lazy" tabindex="-1"></iframe></div></div>
+    <div class="v-body">
+      <span class="v-letter" aria-hidden="true">${v.k}</span>
+      <h3 id="h${v.k}">Wariant ${v.k}: ${v.name}</h3>
+      <p>${v.text}</p>
+      <p class="v-for"><b>Dla kogo:</b> ${v.who}</p>
+      <ul>${v.pts.map((p) => `<li>${p}</li>`).join('')}</ul>
+      <div class="v-act"><a class="btn pri" href="${v.url}">Otwórz makietę</a>${v.board ? `<a class="btn" href="${v.board}">Wszystkie ekrany</a>` : ''}</div>
+    </div></article>`).join('');
+
+  const rows = [
+    ['Właściciel firmy', [1, 3, 2, 1, 3]],
+    ['Nadzór prac', [2, 2, 3, 3, 2]],
+    ['Dział IT', [1, 2, 1, 3, 1]],
+    ['Praca na telefonie', [2, 2, 2, 2, 3]],
+    ['Szybkie znalezienie awarii', [2, 3, 2, 3, 3]],
+    ['Planowanie wyjazdów serwisu', [1, 1, 3, 2, 2]],
+    ['Mapa Google', [0, 2, 3, 1, 3]],
+    ['Podobieństwo do FusionSolar', [3, 3, 2, 2, 1]]];
+  const dots = (n) => `<span class="lvl" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><span>${['brak', 'słabo', 'dobrze', 'najlepiej'][n]}</span>`;
+  document.getElementById('cmp').innerHTML = `<thead><tr><th></th>${V.map((v) => `<th><b>${v.k}</b>${v.name}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([l, vals]) => `<tr><th scope="row">${l}</th>${vals.map((n) => `<td>${dots(n)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+  const fit = () => document.querySelectorAll('.v-shot .desk').forEach((d) => d.style.setProperty('--s', d.clientWidth / 1440));
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

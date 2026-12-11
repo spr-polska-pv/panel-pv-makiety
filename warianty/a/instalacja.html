@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>Szczegóły instalacji – Panel PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page" id="main"></main>
+
+<script src="../../wspolne/dane.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const { installations: D, alerts, rng, NOW } = PV;
+  const { STATUS, fmt, fmtDate, statusBadge, icon } = UI;
+  UI.shell('inst');
+
+  const qs = new URLSearchParams(location.search);
+  const x = D.find((i) => i.id === +qs.get('id')) || D.find((i) => i.status === 'check' && i.kWp >= 60 && i.inverters >= 2) || D[0];
+  const S = STATUS[x.status];
+  const k = x.kWpTrue;
+  const r = rng(x.id * 97 + 3);
+  const between = (a, b) => a + (b - a) * r();
+  document.title = `${x.name} – Panel PV`;
+
+  /* --- Dane dzienne: 30 dni do wczoraj --- */
+  const wr = rng(777);
+  const days = [], labels = [], tips = [];
+  for (let d = 30; d >= 1; d--) {
+    const dt = new Date(2026, 11, 11 - d);
+    const perKwp = dt.getMonth() === 10 ? 0.95 : 0.55;      // PVGIS: listopad / grudzień, kWh/kWp na dzień
+    const w = 0.4 + wr() * 1.05;
+    days.push({ exp: k * perKwp, raw: k * perKwp * w * between(0.9, 1.05) });
+    labels.push(`${dt.getDate()}.${String(dt.getMonth() + 1).padStart(2, '0')}`);
+    tips.push(dt.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }));
+  }
+  // dopasuj ostatnie 7 dni do statusu z listy, żeby liczby się zgadzały
+  const target = (x.pct ?? 95) / 100;
+  const last7 = days.slice(-7);
+  const f = target * last7.reduce((a, v) => a + v.exp, 0) / last7.reduce((a, v) => a + v.raw, 0);
+  days.forEach((v, i) => { v.act = i >= days.length - 7 ? v.raw * f : v.raw * (x.status === 'check' ? 0.97 : 1); });
+  if (x.status === 'fault') days.slice(-1).forEach((v) => (v.act = 0));
+  const avg7 = days.map((_, i) => i < 6 ? null : days.slice(i - 6, i + 1).reduce((a, v) => a + v.act, 0) / 7);
+  const sumExp7 = last7.reduce((a, v) => a + v.exp, 0), sumAct7 = last7.reduce((a, v) => a + v.act, 0);
+
+  /* --- Dane miesięczne 2026 --- */
+  const pvgis = [22, 40, 80, 118, 145, 146, 147, 126, 90, 55, 26, 17];  // kWh/kWp w miesiącu
+  const mNames = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+  const months = pvgis.map((p, m) => {
+    const part = m === 11 ? 10 / 31 : 1;
+    const exp = k * p * part;
+    return { exp, act: exp * between(0.9, 1.08) * (m === 11 ? target : 1) };
+  });
+
+  /* --- Moc dzisiaj co 15 minut --- */
+  const sunrise = 7 * 60 + 40, sunset = 15 * 60 + 25;
+  const endM = x.status === 'nodata' && !x.last.startsWith('wczoraj') ? +x.last.slice(0, 2) * 60 + +x.last.slice(3) : 11 * 60 + 15;
+  const points = [];
+  for (let m = 7 * 60 + 45; m <= endM; m += 15) {
+    const shape = Math.sin(Math.PI * (m - sunrise) / (sunset - sunrise));
+    let v = k * 0.26 * shape * between(0.75, 1) * target;
+    if (x.status === 'fault' && m >= 9 * 60) v = 0;
+    points.push({ m, v: Math.max(0, v) });
+  }
+  if (points.length && x.power != null && points[points.length - 1].v > 0) {
+    const sc = x.power / points[points.length - 1].v; points.forEach((p) => (p.v *= sc));
+  }
+  const showPower = !(x.status === 'nodata' && x.last.startsWith('wczoraj'));
+
+  /* --- Falowniki --- */
+  const models = { Huawei: k <= 12 ? 'SUN2000-10KTL-M1' : k <= 35 ? 'SUN2000-30KTL-M3' : 'SUN2000-50KTL-M3',
+                   Deye: k <= 12 ? 'SUN-10K-SG04LP3-EU' : 'SUN-50K-SG01HP3-EU', Solplanet: k <= 12 ? 'ASW10K-LT-G2' : 'ASW50K-LT' };
+  const inv = Array.from({ length: x.inverters }, (_, i) => {
+    let share = 1;
+    if (x.status === 'check' && x.inverters >= 2 && i === 1) share = 0.38;
+    const alive = !(x.status === 'fault' || x.status === 'nodata');
+    return { n: i + 1, model: models[x.producer], sn: `${x.producer.slice(0, 2).toUpperCase()}${21 + i}****${(x.id * 7 + i).toString(36).toUpperCase().padStart(3, '0')}`,
+             alive, share, power: alive ? (x.power || 0) / x.inverters * share : 0, today: alive ? (x.today || 0) / x.inverters * share : null };
+  });
+  const lowInv = inv.find((v) => v.share < 1);
+
+  /* --- Tekst statusu --- */
+  const al = alerts.find((a) => a.inst === x.id && !a.checked);
+  const call = {
+    ok: ['Produkcja zgodna z oczekiwaną', `Ostatnie 7 dni: ${x.pct}% oczekiwanej produkcji.`],
+    check: ['Do sprawdzenia', `Ostatnie 7 dni: ${x.pct}% oczekiwanej produkcji. Próg to 70% przez 3 dni.${lowInv ? ` Falownik ${lowInv.n} produkuje o ${Math.round((1 - lowInv.share) * 100)}% mniej niż pozostałe.` : ''}`],
+    fault: ['Awaria', al ? al.reason + '.' : 'Zero produkcji w ciągu dnia.'],
+    nodata: ['Brak danych', `Ostatni odczyt: ${x.last}. Sprawdź, czy falownik ma połączenie z internetem.`],
+    nokwp: ['Brak mocy kWp', 'Portal zwraca moc 0 kWp, więc nie liczymy produkcji względem oczekiwanej. Wpisz moc instalacji w panelu admina.'],
+  }[x.status];
+
+  const nowKwh = (x.today ?? 0);
+  document.getElementById('main').innerHTML = `
+    <nav class="crumbs" aria-label="Ścieżka"><a href="lista.html">Instalacje</a>${icon('chev')}<span>${x.name}</span></nav>
+    <div class="det-head">
+      <div>
+        <h1>${x.name}</h1>
+        <div class="meta">
+          <span>Producent <b>${x.producer}</b></span>
+          <span>Moc <b>${x.kWp ? fmt(x.kWp) + ' kWp' : 'brak (0 kWp z portalu)'}</b></span>
+          <span>Podłączona <b>${fmtDate(x.connected)}</b></span>
+          <span>Dach <b>azymut 180°, nachylenie 30°</b></span>
+          <span>Akumulator <b>${x.battery ? 'tak' : 'nie'}</b></span>
+        </div>
+      </div>
+      <span class="pill">${statusBadge(x.status, false)}${S.label}</span>
+    </div>
+
+    <div class="callout" style="--c:${S.color}">
+      ${statusBadge(x.status, false)}
+      <p><b>${call[0]}</b><span>${call[1]}</span></p>
+      ${x.status === 'nokwp' ? '<a class="btn btn-primary" href="#" onclick="return false">Wpisz moc w panelu admina</a>'
+        : al ? '<a class="btn btn-ghost" href="alerty.html">Przejdź do alertu</a>' : ''}
+    </div>
+
+    <section class="panel stats" aria-label="Najważniejsze liczby">
+      <div class="stat"><div class="stat-l">Moc bieżąca</div><div class="stat-v">${fmt(x.power)}<span>kW</span></div><div class="stat-s">${x.kWp ? `${fmt(x.kWp, 1)} kWp zainstalowane` : 'moc kWp nieznana'}</div></div>
+      <div class="stat"><div class="stat-l">Produkcja dzisiaj</div><div class="stat-v">${fmt(x.today)}<span>kWh</span></div><div class="stat-s">do ${x.status === 'nodata' ? x.last : NOW.time}</div></div>
+      <div class="stat"><div class="stat-l">Względem oczekiwanej, 7 dni</div><div class="stat-v">${x.pct == null ? '–' : x.pct + '%'}</div><div class="stat-s">${x.kWp ? `${fmt(sumAct7, 0)} z ${fmt(sumExp7, 0)} kWh` : 'wymaga mocy kWp'}</div></div>
+      <div class="stat"><div class="stat-l">Uzysk skumulowany</div><div class="stat-v">${fmt(x.cumulative / 1000, 1)}<span>MWh</span></div><div class="stat-s">od ${fmtDate(x.connected)}</div></div>
+      <div class="stat"><div class="stat-l">Ostatni odczyt</div><div class="stat-v">${x.last}</div><div class="stat-s">${x.producer}, odczyt co 15 min</div></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel" aria-labelledby="ch1">
+        <div class="panel-h">
+          <div><h2 id="ch1">Produkcja na tle oczekiwanej</h2><p id="ch1sub">Dzienna produkcja w kWh. Oczekiwana według PVGIS dla tej lokalizacji i dachu.</p></div>
+          <div class="seg" id="range" role="group" aria-label="Zakres">
+            <button type="button" data-v="d" aria-pressed="true">30 dni</button>
+            <button type="button" data-v="m" aria-pressed="false">2026</button>
+          </div>
+        </div>
+        <div class="chart-legend" id="lg1"></div>
+        <div class="chart" id="c1"></div>
+      </section>
+      <section class="panel" aria-labelledby="ch2">
+        <div class="panel-h"><div><h2 id="ch2">Moc dzisiaj</h2><p>Odczyty co 15 minut, w kW</p></div></div>
+        ${showPower ? '<div class="chart" id="c2"></div>' : '<div class="empty"><b>Brak odczytów z dzisiaj</b>Ostatnie dane pochodzą z wczoraj.</div>'}
+      </section>
+    </div>
+
+    <div class="grid-2b">
+      <section class="panel" aria-labelledby="inv">
+        <div class="panel-h"><div><h2 id="inv">Falowniki</h2><p>${x.inverters} ${x.inverters === 1 ? 'falownik' : x.inverters < 5 ? 'falowniki' : 'falowników'}</p></div></div>
+        <table class="mini-tbl">
+          <thead><tr><th>Falownik</th><th class="hide-m">Numer seryjny</th><th>Stan</th><th class="num">Moc (kW)</th><th class="num">Dzisiaj (kWh)</th></tr></thead>
+          <tbody>${inv.map((v) => `<tr>
+            <td><b>Falownik ${v.n}</b><br><small class="dim">${v.model}</small>${v.share < 1 ? `<br><span class="flag">o ${Math.round((1 - v.share) * 100)}% mniej niż pozostałe</span>` : ''}</td>
+            <td class="hide-m dim">${v.sn}</td>
+            <td>${v.alive ? 'Praca' : x.status === 'nodata' ? 'Brak połączenia' : 'Zatrzymany'}</td>
+            <td class="num">${fmt(v.power)}</td><td class="num">${fmt(v.today)}</td></tr>`).join('')}</tbody>
+        </table>
+      </section>
+      <section class="panel" aria-labelledby="alm">
+        <div class="panel-h"><div><h2 id="alm">Alarmy z portalu</h2><p>Aktywne i z ostatnich 30 dni</p></div></div>
+        <ul class="alarm-list">
+          ${x.status === 'fault' ? `<li><span class="st"><span class="dot" style="background:var(--fault)">${icon('bolt')}</span></span><p><b>${(al ? al.reason : 'Zero produkcji').replace('Alarm z portalu: ', '')}</b><span class="sev" style="background:#FCEBE9;color:#8E2118">Poważny</span><br><small>Aktywny od: ${al ? al.since : 'dzisiaj'}</small></p></li>` : ''}
+          <li><span class="st"><span class="dot" style="background:var(--nodata)">${icon('clock')}</span></span><p><b>Odłączenie od sieci</b><span class="sev" style="background:var(--line-2);color:var(--ink-2)">Ostrzeżenie</span><br><small>28.11.2026, 13:02 do 13:41, zakończony</small></p></li>
+          <li><span class="st"><span class="dot" style="background:var(--nodata)">${icon('clock')}</span></span><p><b>Przekroczenie napięcia sieci</b><span class="sev" style="background:var(--line-2);color:var(--ink-2)">Mniejszy</span><br><small>19.11.2026, 12:15 do 12:30, zakończony</small></p></li>
+        </ul>
+      </section>
+    </div>`;
+
+  /* --- Wykres produkcji --- */
+  const c1 = document.getElementById('c1'), lg1 = document.getElementById('lg1');
+  const hasExp = x.kWp > 0;
+  function chart(mode) {
+    c1.innerHTML = '';
+    if (mode === 'd') {
+      lg1.innerHTML = `<span><i class="sw-bar" style="background:#1F427F"></i>Produkcja</span>${hasExp ? '<span><i class="sw-dash" style="border-color:#1B182E"></i>Oczekiwana (PVGIS)</span>' : ''}<span><i class="sw-line" style="border-color:#EF7421"></i>Średnia z 7 dni</span>`;
+      document.getElementById('ch1sub').textContent = 'Dzienna produkcja w kWh. Oczekiwana według PVGIS dla tej lokalizacji i dachu.';
+      UI.combo(c1, {
+        aria: 'Produkcja dzienna z ostatnich 30 dni na tle oczekiwanej',
+        labels, tipLabels: tips,
+        bars: { values: days.map((v) => v.act), color: '#1F427F' },
+        lines: [...(hasExp ? [{ values: days.map((v) => v.exp), color: '#1B182E', dash: true, step: true }] : []), { values: avg7, color: '#EF7421' }],
+        tipRows: (i) => [['#1F427F', 'Produkcja', fmt(days[i].act, 1) + ' kWh'], ...(hasExp ? [['#1B182E', 'Oczekiwana', fmt(days[i].exp, 1) + ' kWh'], ['transparent', 'Względem oczekiwanej', Math.round(days[i].act / days[i].exp * 100) + '%']] : []), ...(avg7[i] != null ? [['#EF7421', 'Średnia z 7 dni', fmt(avg7[i], 1) + ' kWh']] : [])],
+      });
+    } else {
+      lg1.innerHTML = `<span><i class="sw-bar" style="background:#1F427F"></i>Produkcja</span>${hasExp ? '<span><i class="sw-dash" style="border-color:#1B182E"></i>Oczekiwana (PVGIS)</span>' : ''}`;
+      document.getElementById('ch1sub').textContent = 'Miesięczna produkcja w kWh. Grudzień do 10.12, oczekiwana liczona za te same dni.';
+      UI.combo(c1, {
+        aria: 'Produkcja miesięczna w 2026 roku na tle oczekiwanej',
+        labels: mNames, tipLabels: mNames.map((m, i) => ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień (do 10.12)'][i]),
+        bars: { values: months.map((v) => v.act), color: '#1F427F' },
+        lines: hasExp ? [{ values: months.map((v) => v.exp), color: '#1B182E', dash: true, step: true }] : [],
+        tipRows: (i) => [['#1F427F', 'Produkcja', fmt(months[i].act, 0) + ' kWh'], ...(hasExp ? [['#1B182E', 'Oczekiwana', fmt(months[i].exp, 0) + ' kWh'], ['transparent', 'Względem oczekiwanej', Math.round(months[i].act / months[i].exp * 100) + '%']] : [])],
+      });
+    }
+  }
+  chart('d');
+  document.getElementById('range').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    chart(b.dataset.v);
+  });
+
+  if (showPower) UI.area(document.getElementById('c2'), { aria: 'Moc w ciągu dzisiejszego dnia', points, max: Math.max(k * 0.12, ...points.map((p) => p.v)) });
+})();
+</script>
+</body>
+</html>

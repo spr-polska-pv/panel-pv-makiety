@@ -1,0 +1,16 @@
+{
+  "name": "Panel PV – SPR Polska",
+  "short_name": "Panel PV",
+  "description": "Monitoring instalacji fotowoltaicznych SPR Polska: awarie, spadki produkcji, raporty.",
+  "lang": "pl",
+  "dir": "ltr",
+  "start_url": "./index.html#/dzis",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F5",
+  "theme_color": "#1B182E",
+  "icons": [
+    { "src": "ikona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "ikona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

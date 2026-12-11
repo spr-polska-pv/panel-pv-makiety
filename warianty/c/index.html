@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>Wariant C: Lista i mapa – Panel PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../a/style.css">
+<link rel="stylesheet" href="../../wspolne/widoki.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-route="mapa">
+<a class="skip" href="#main">Przejdź do treści</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#mapa"><span>SPR Polska</span><small>Panel PV</small></a>
+    <nav class="nav" aria-label="Główna">
+      <a href="#mapa" data-nav="mapa">Instalacje</a>
+      <a href="#wyjazd" data-nav="wyjazd">Wyjazd serwisu <span class="badge badge-soft" data-cnt="trip"></span></a>
+      <a href="#alerty" data-nav="alerty">Do sprawdzenia <span class="badge" data-cnt="alerts"></span></a>
+      <a href="#raporty" data-nav="raporty">Raporty</a>
+      <a href="#whatsapp" data-nav="whatsapp">WhatsApp</a>
+    </nav>
+    <div class="top-right">
+      <a class="variants" href="../../index.html">Wszystkie warianty</a>
+      <span class="sync" title="Kolektor pobiera dane co 15 minut"><span class="sync-l">Dane z&nbsp;</span>11:15</span>
+      <a class="admin-link" href="#" onclick="return false" title="Ustawienia progów i mocy kWp">Panel admina</a>
+      <span class="user"><span class="avatar">MW</span><span class="user-n">M. Wiśniewski</span></span>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- Instalacje: lista obok mapy Google -->
+  <section class="view split v-mapa" data-view="mapa" data-tab="list" aria-label="Instalacje na liście i mapie">
+    <div class="mtabs" role="tablist" aria-label="Sposób wyświetlania">
+      <button type="button" role="tab" id="mt-list" aria-controls="side" aria-selected="true" data-tab-btn="list">Lista</button>
+      <button type="button" role="tab" id="mt-map" aria-controls="mapwrap" aria-selected="false" data-tab-btn="map">Mapa</button>
+    </div>
+
+    <aside class="side" id="side" aria-labelledby="ls-h">
+      <div class="side-h">
+        <div class="side-title"><h1 id="ls-h">Instalacje</h1><span class="dim" id="lsCount"></span></div>
+        <label class="search"><span class="sr">Szukaj instalacji</span>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" id="q" type="search" placeholder="Szukaj po nazwie lub miejscowości" autocomplete="off">
+        </label>
+        <div class="chips" id="chips" role="group" aria-label="Status"></div>
+        <div class="side-row">
+          <label class="sr" for="prod">Producent</label>
+          <select class="select" id="prod">
+            <option value="">Wszyscy producenci</option><option>Huawei</option><option>Deye</option><option>Solplanet</option>
+          </select>
+          <label class="sr" for="sort">Kolejność</label>
+          <select class="select" id="sort">
+            <option value="sev">Najpierw problemy</option>
+            <option value="km">Najbliżej bazy</option>
+            <option value="name">Nazwa A–Z</option>
+            <option value="kwp">Największa moc</option>
+          </select>
+        </div>
+      </div>
+      <ul class="rows" id="rows" aria-label="Instalacje"></ul>
+      <div class="empty" id="empty" hidden><b>Żadna instalacja nie pasuje do filtrów</b>Zmień wyszukiwaną frazę albo wybierz „Wszystkie”.</div>
+      <div class="side-f">
+        <span class="dim" id="total"></span>
+        <button type="button" class="link-btn" id="more">Pokaż kolejne</button>
+        <button type="button" class="link-btn" id="export">Eksport do Excela</button>
+      </div>
+      <div class="tripbar" id="tripbar" hidden></div>
+    </aside>
+
+    <div class="mapwrap" id="mapwrap">
+      <div class="map" id="map"></div>
+      <details class="mlegend" id="mlegend">
+        <summary>Legenda <span class="dim" id="mlN"></span></summary>
+        <ul id="mlList"></ul>
+      </details>
+    </div>
+
+    <aside class="detail" id="detail" hidden aria-labelledby="dt-h"></aside>
+  </section>
+
+  <!-- Wyjazd serwisu -->
+  <section class="view split v-trip" data-view="wyjazd" hidden aria-labelledby="tr-h">
+    <aside class="side trip-side">
+      <div class="trip-scroll">
+        <h1 id="tr-h">Wyjazd serwisu</h1>
+        <p class="trip-lead">Zaznacz instalacje do odwiedzenia. Kolejność układamy od bazy w Chojnicach, za każdym razem do najbliższej następnej instalacji.</p>
+        <div class="trip-form">
+          <label class="field"><span>Dzień wyjazdu</span>
+            <select class="select" id="trDay"></select></label>
+          <label class="field"><span>Serwisant</span>
+            <select class="select" id="trWho"><option>M. Wiśniewski</option><option>K. Zielińska</option></select></label>
+          <label class="w-check trip-back"><input type="checkbox" id="trBack" checked> Powrót do bazy na koniec dnia</label>
+        </div>
+
+        <h2 class="tr-h2">Trasa <span class="dim" id="trN"></span></h2>
+        <ol class="stops" id="stops"></ol>
+        <div class="trip-sum" id="trSum"></div>
+        <div class="trip-act" id="trAct"></div>
+
+        <h2 class="tr-h2">Instalacje z problemami <span class="dim" id="cdN"></span></h2>
+        <div class="tr-quick">
+          <button type="button" class="btn btn-ghost btn-s" data-q="fault">Dodaj wszystkie awarie</button>
+          <button type="button" class="btn btn-ghost btn-s" data-q="near">Uzupełnij najbliższymi</button>
+          <button type="button" class="link-btn" data-q="clear">Wyczyść trasę</button>
+        </div>
+        <ul class="cands" id="cands"></ul>
+      </div>
+    </aside>
+    <div class="mapwrap">
+      <div class="map" id="tmap"></div>
+      <details class="mlegend" id="tlegend">
+        <summary>Legenda</summary>
+        <ul id="tlList"></ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="view page" data-view="alerty" hidden></section>
+  <section class="view page" data-view="raporty" hidden></section>
+  <section class="view page" data-view="whatsapp" hidden></section>
+</main>
+
+<nav class="tabbar" aria-label="Główna">
+  <a href="#mapa" data-nav="mapa"><span data-ic="map"></span>Instalacje</a>
+  <a href="#wyjazd" data-nav="wyjazd"><span data-ic="wrench"></span><span class="badge" data-cnt="trip"></span>Wyjazd</a>
+  <a href="#alerty" data-nav="alerty"><span data-ic="bell"></span><span class="badge" data-cnt="alerts"></span>Do sprawdzenia</a>
+  <a href="#raporty" data-nav="raporty"><span data-ic="file"></span>Raporty</a>
+  <a href="#whatsapp" data-nav="whatsapp"><span data-ic="chat"></span>WhatsApp</a>
+</nav>
+
+<dialog class="dlg" id="waDlg" aria-labelledby="wa-h">
+  <form method="dialog" class="dlg-in">
+    <div class="dlg-h">
+      <h2 id="wa-h">Wyślij trasę na WhatsApp</h2>
+      <button type="submit" value="cancel" class="w-iconbtn" aria-label="Zamknij"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <label class="field"><span>Do kogo</span>
+      <select class="select" id="waTo">
+        <option value="Serwis SPR">Grupa Serwis SPR (4 osoby)</option>
+        <option value="Nadzór prac">Grupa Nadzór prac (2 osoby)</option>
+        <option value="serwisant">Tylko serwisant wyjazdu</option>
+      </select>
+    </label>
+    <p class="dlg-l">Podgląd wiadomości <span class="dim">(szablon trasa_serwisu)</span></p>
+    <div class="dlg-chat"><div class="w-bubble" id="waMsg"></div></div>
+    <div class="dlg-a">
+      <button type="submit" value="send" class="btn btn-primary">Wyślij</button>
+      <button type="submit" value="cancel" class="btn btn-ghost">Anuluj</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="../../wspolne/dane.js"></script>
+<script src="../../wspolne/wspolne.js"></script>
+<script src="../../wspolne/mapa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

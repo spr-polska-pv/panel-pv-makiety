@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>Logowanie – Panel PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="padding-bottom:0">
+<div class="login">
+  <section class="login-art">
+    <span class="brand" id="brand"></span>
+    <div>
+      <h1>Panel monitoringu instalacji PV</h1>
+      <p>Wszystkie instalacje z Huawei, Deye i Solplanet w jednym miejscu. Od razu widać, które produkują mniej, niż powinny.</p>
+    </div>
+  </section>
+  <section class="login-form">
+    <form id="f" novalidate>
+      <h2>Zaloguj się</h2>
+      <p class="sub">Panel jest dostępny dla zespołu SPR Polska.</p>
+      <div class="err" id="err" role="alert"></div>
+      <div class="field"><label for="u">Login</label><input class="input" id="u" autocomplete="username"></div>
+      <div class="field"><label for="p">Hasło</label>
+        <div class="pw"><input class="input" id="p" type="password" autocomplete="current-password"><button type="button" id="show" aria-controls="p">Pokaż</button></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Zaloguj się</button>
+      <p class="help">Nie pamiętasz hasła? Napisz do administratora panelu w SPR Polska, ustawi nowe.</p>
+    </form>
+  </section>
+</div>
+<script src="../../wspolne/dane.js"></script>
+<script src="app.js"></script>
+<script>
+  document.getElementById('brand').innerHTML = UI.logo + '<span>SPR Polska</span>';
+  const p = document.getElementById('p'), show = document.getElementById('show');
+  show.onclick = () => { const h = p.type === 'password'; p.type = h ? 'text' : 'password'; show.textContent = h ? 'Ukryj' : 'Pokaż'; };
+  document.getElementById('f').onsubmit = (e) => {
+    e.preventDefault();
+    const u = document.getElementById('u').value.trim(), err = document.getElementById('err');
+    if (!u || !p.value) {
+      err.innerHTML = UI.icon('warn') + '<span>Wpisz login i hasło.</span>'; err.classList.add('on');
+      (!u ? document.getElementById('u') : p).focus(); return;
+    }
+    location.href = 'lista.html';
+  };
+</script>
+</body>
+</html>

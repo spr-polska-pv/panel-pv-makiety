@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>Do sprawdzenia – Panel PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>Do sprawdzenia</h1>
+      <p>Alerty od najpoważniejszych. Po sprawdzeniu instalacji oznacz alert i zapisz w notatce, co ustalono.</p>
+    </div>
+    <label class="search" style="flex:0 1 300px"><span class="sr">Szukaj instalacji</span>
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="input" id="q" type="search" placeholder="Szukaj instalacji">
+    </label>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-open" aria-selected="true">Otwarte <span class="cnt" id="c-open"></span></button>
+    <button role="tab" id="t-done" aria-selected="false">Sprawdzone <span class="cnt" id="c-done"></span></button>
+  </div>
+  <div id="list"></div>
+</main>
+
+<script src="../../wspolne/dane.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const { installations: D, alerts } = PV;
+  const { STATUS, fmt, icon, statusBadge } = UI;
+  UI.shell('alerty');
+  const byId = Object.fromEntries(D.map((x) => [x.id, x]));
+  const state = { tab: 'open', q: '', editing: null };
+  const GROUPS = ['fault', 'check', 'nodata', 'nokwp'];
+
+  function item(a) {
+    const x = byId[a.inst], S = STATUS[a.status];
+    const editing = state.editing === a.id;
+    return `<article class="alert" style="--c:${S.color}" id="a${a.id}">
+      <div>
+        <h3><a href="instalacja.html?id=${x.id}">${x.name}</a></h3>
+        <p class="why">${a.reason}</p>
+        <div class="am"><span>${x.producer}</span><span>${x.kWp ? fmt(x.kWp, 1) + ' kWp' : 'brak mocy kWp'}</span><span>Od: ${a.since}</span></div>
+      </div>
+      <div class="act">${a.checked ? '' : editing ? '' :
+        a.status === 'nokwp'
+          ? `<a class="btn btn-ghost" href="#" onclick="return false">Wpisz moc w panelu admina</a><button type="button" class="btn btn-ghost" data-edit="${a.id}">Oznacz jako sprawdzone</button>`
+          : `<button type="button" class="btn btn-ghost" data-edit="${a.id}">Oznacz jako sprawdzone</button>`}</div>
+      ${editing ? `<form class="note-form" data-save="${a.id}">
+          <label for="n${a.id}">Notatka</label>
+          <textarea id="n${a.id}" placeholder="Co sprawdzono i co dalej, np. zdalny restart falownika, wyjazd serwisu 14.12"></textarea>
+          <div class="row"><button class="btn btn-primary" type="submit">Zapisz jako sprawdzone</button><button class="btn btn-ghost" type="button" data-cancel>Anuluj</button></div>
+        </form>` : ''}
+      ${a.checked ? `<div class="note-done"><b>${a.checked.by}</b>, ${a.checked.at}: ${a.checked.note}</div>` : ''}
+    </article>`;
+  }
+
+  function render() {
+    const q = state.q.trim().toLowerCase();
+    const open = alerts.filter((a) => !a.checked), done = alerts.filter((a) => a.checked);
+    document.getElementById('c-open').textContent = open.length;
+    document.getElementById('c-done').textContent = done.length;
+    document.getElementById('t-open').setAttribute('aria-selected', String(state.tab === 'open'));
+    document.getElementById('t-done').setAttribute('aria-selected', String(state.tab === 'done'));
+    const src = (state.tab === 'open' ? open : done).filter((a) => !q || byId[a.inst].name.toLowerCase().includes(q));
+    const list = document.getElementById('list');
+    if (!src.length) {
+      list.innerHTML = `<div class="panel empty"><b>${q ? 'Brak alertów dla tej frazy' : state.tab === 'open' ? 'Wszystko sprawdzone' : 'Nic jeszcze nie sprawdzono'}</b>${q ? 'Zmień wyszukiwaną frazę.' : state.tab === 'open' ? 'Nowe alerty pojawią się po kolejnym przebiegu kolektora.' : 'Sprawdzone alerty z notatkami trafią tutaj.'}</div>`;
+      return;
+    }
+    if (state.tab === 'done') {
+      list.innerHTML = `<section class="panel">${src.slice().reverse().map(item).join('')}</section>`;
+      return;
+    }
+    list.innerHTML = GROUPS.map((g) => {
+      const items = src.filter((a) => a.status === g)
+        .sort((a, b) => (byId[a.inst].pct ?? 0) - (byId[b.inst].pct ?? 0));
+      if (!items.length) return '';
+      return `<section class="group" id="${g}" aria-labelledby="h-${g}">
+        <h2 class="group-h" id="h-${g}">${statusBadge(g)}<span class="n">${items.length}</span><p>${STATUS[g].hint}</p></h2>
+        <div class="panel">${items.map(item).join('')}</div></section>`;
+    }).join('');
+  }
+
+  const list = document.getElementById('list');
+  list.addEventListener('click', (e) => {
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { state.editing = +ed.dataset.edit; render(); document.getElementById('n' + state.editing)?.focus(); }
+    if (e.target.closest('[data-cancel]')) { state.editing = null; render(); }
+  });
+  list.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = +e.target.dataset.save, a = alerts.find((v) => v.id === id);
+    const note = e.target.querySelector('textarea').value.trim() || 'Sprawdzone, bez uwag.';
+    a.checked = { note, by: 'M. Wiśniewski', at: '11.12, 11:20' };
+    state.editing = null; render();
+    document.querySelectorAll('.badge').forEach((b) => (b.textContent = alerts.filter((v) => !v.checked).length));
+    UI.toast('Alert oznaczony jako sprawdzony');
+  });
+  document.getElementById('t-open').onclick = () => { state.tab = 'open'; render(); };
+  document.getElementById('t-done').onclick = () => { state.tab = 'done'; render(); };
+  document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; render(); });
+  render();
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

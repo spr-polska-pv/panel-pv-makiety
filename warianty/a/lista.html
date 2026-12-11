@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>Instalacje – Panel PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="band" aria-label="Podsumowanie floty">
+  <div class="band-in">
+    <div class="band-block">
+      <h2>Wszystkie instalacje teraz</h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="band-block">
+      <h2>Stan instalacji</h2>
+      <div class="state">
+        <div class="donut" id="donut"></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+    <div class="band-block alerts-block">
+      <h2>Do sprawdzenia <a href="alerty.html">Otwórz listę</a></h2>
+      <div class="alerts-sum" id="alertsSum"></div>
+    </div>
+  </div>
+</section>
+
+<main class="page lift">
+  <section class="panel" aria-label="Lista instalacji">
+    <div class="filters">
+      <label class="search"><span class="sr">Szukaj instalacji</span>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="q" type="search" placeholder="Szukaj po nazwie lub miejscowości">
+      </label>
+      <span class="f-label" id="prodLabel">Producent</span>
+      <div class="seg" id="producer" role="group" aria-labelledby="prodLabel">
+        <button type="button" data-v="" aria-pressed="true">Wszyscy</button>
+        <button type="button" data-v="Huawei" aria-pressed="false">Huawei</button>
+        <button type="button" data-v="Deye" aria-pressed="false">Deye</button>
+        <button type="button" data-v="Solplanet" aria-pressed="false">Solplanet</button>
+      </div>
+      <label class="sr" for="status">Status</label>
+      <select class="select" id="status">
+        <option value="">Wszystkie statusy</option>
+      </select>
+      <button type="button" class="link-btn" id="reset">Wyczyść filtry</button>
+      <span class="spacer"></span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <ul class="cards" id="cards"></ul>
+    <div class="empty" id="empty" hidden><b>Żadna instalacja nie pasuje do filtrów</b>Zmień wyszukiwaną frazę albo wyczyść filtry.</div>
+
+    <div class="tfoot">
+      <span class="dim" id="total"></span>
+      <div class="pager" id="pager"></div>
+      <label class="perpage">Wierszy na stronę
+        <select class="select" id="per"><option>10</option><option selected>25</option><option>50</option></select>
+      </label>
+    </div>
+  </section>
+</main>
+
+<script src="../../wspolne/dane.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const { installations: D, alerts, statusCounts } = PV;
+  const { STATUS, ORDER, fmt, fmtDate, statusBadge, prodBar, icon } = UI;
+  UI.shell('lista');
+
+  /* --- Pasek KPI --- */
+  const sum = (k) => D.reduce((a, x) => a + (x[k] || 0), 0);
+  const pcts = D.map((x) => x.pct).filter((v) => v != null).sort((a, b) => a - b);
+  const median = pcts[Math.floor(pcts.length / 2)];
+  const kpis = [
+    [fmt(sum('power') / 1000, 2), 'MW', 'Moc bieżąca'],
+    [fmt(sum('today') / 1000, 2), 'MWh', 'Produkcja dzisiaj'],
+    [fmt(sum('kWp') / 1000, 2), 'MWp', 'Moc zainstalowana'],
+    [fmt(sum('cumulative') / 1e6, 2), 'GWh', 'Uzysk skumulowany', 1],
+    [median + '%', '', 'Produkcja względem oczekiwanej, mediana z 7 dni'],
+    [D.filter((x) => x.battery).length, '', 'Instalacje z akumulatorem', 1],
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(([v, u, l, mh]) =>
+    `<div${mh ? ' class="m-hide"' : ''}><div class="kpi-v">${v}${u ? `<span>${u}</span>` : ''}</div><div class="kpi-l">${l}</div></div>`).join('');
+
+  /* --- Donut stanu --- */
+  const total = D.length, R = 70, C = 2 * Math.PI * R, GAP = 3;
+  let off = 0, arcs = '';
+  ORDER.forEach((s) => {
+    const len = statusCounts[s] / total * C;
+    arcs += `<circle cx="84" cy="84" r="${R}" fill="none" stroke="${STATUS[s].hex}" stroke-width="16"
+      stroke-dasharray="${Math.max(len - GAP, 1.5)} ${C}" stroke-dashoffset="${-off}"/>`;
+    off += len;
+  });
+  document.getElementById('donut').innerHTML =
+    `<svg viewBox="0 0 168 168" aria-hidden="true">${arcs}</svg><div class="donut-c"><b>${total}</b><span>instalacji</span></div>`;
+
+  const legend = document.getElementById('legend');
+  legend.innerHTML = ORDER.map((s) => `<li><button type="button" data-s="${s}" aria-pressed="false" title="${STATUS[s].hint}">
+    <i style="background:${STATUS[s].hex}"></i><b>${statusCounts[s]}</b><span>${STATUS[s].label}</span></button></li>`).join('');
+  legend.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.status = state.status === b.dataset.s ? '' : b.dataset.s; state.page = 1; render();
+  });
+
+  /* --- Do sprawdzenia (podsumowanie) --- */
+  const open = alerts.filter((a) => !a.checked);
+  document.getElementById('alertsSum').innerHTML = ['fault', 'check', 'nodata', 'nokwp'].map((s) =>
+    `<a href="alerty.html#${s}"><span class="ico" style="background:${STATUS[s].hex}">${icon(STATUS[s].icon)}</span>
+     <span>${STATUS[s].label}</span><b>${open.filter((a) => a.status === s).length}</b></a>`).join('');
+
+  /* --- Tabela --- */
+  const COLS = [
+    ['status', 'Status'], ['name', 'Nazwa instalacji'], ['producer', 'Producent'], ['connected', 'Data podłączenia'],
+    ['kWp', 'Moc (kWp)', 1], ['battery', 'Akumulator'], ['power', 'Moc bieżąca (kW)', 1], ['specific', 'Energia właściwa (kWh/kWp)', 1],
+    ['today', 'Produkcja dzisiaj (kWh)', 1], ['cumulative', 'Uzysk skumulowany (kWh)', 1], ['pct', 'Produkcja względem oczekiwanej', 1]];
+  const state = { q: '', producer: '', status: '', sort: 'status', dir: 1, page: 1, per: 25 };
+
+  const statusSel = document.getElementById('status');
+  statusSel.innerHTML += ORDER.map((s) => `<option value="${s}">${STATUS[s].label}</option>`).join('');
+
+  function sortVal(x, k) {
+    if (k === 'status') return STATUS[x.status].rank * 1000 + (x.pct ?? 999);
+    if (k === 'name' || k === 'producer' || k === 'connected') return x[k];
+    if (k === 'battery') return x.battery ? 1 : 0;
+    return x[k] ?? -1;
+  }
+
+  function render() {
+    // filtry
+    document.querySelectorAll('#producer button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.producer)));
+    statusSel.value = state.status;
+    legend.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === state.status)));
+    const q = state.q.trim().toLowerCase();
+    let rows = D.filter((x) => (!state.producer || x.producer === state.producer) && (!state.status || x.status === state.status) && (!q || x.name.toLowerCase().includes(q)));
+    rows.sort((a, b) => { const va = sortVal(a, state.sort), vb = sortVal(b, state.sort); return (va > vb ? 1 : va < vb ? -1 : 0) * state.dir; });
+
+    // nagłówek
+    document.getElementById('thead').innerHTML = COLS.map(([k, l, num]) => {
+      const on = state.sort === k;
+      return `<th class="${num ? 'num' : ''}" ${on ? `aria-sort="${state.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-k="${k}">${l}<span class="arr">${on ? (state.dir > 0 ? '▲' : '▼') : ''}</span></button></th>`;
+    }).join('');
+
+    const pages = Math.max(1, Math.ceil(rows.length / state.per));
+    state.page = Math.min(state.page, pages);
+    const slice = rows.slice((state.page - 1) * state.per, state.page * state.per);
+
+    document.getElementById('tbody').innerHTML = slice.map((x) => `<tr data-id="${x.id}">
+      <td>${statusBadge(x.status)}</td>
+      <td class="name"><a href="instalacja.html?id=${x.id}">${x.name}</a>${x.status === 'nodata' ? `<small>Ostatni odczyt: ${x.last}</small>` : ''}</td>
+      <td>${x.producer}</td>
+      <td>${fmtDate(x.connected)}</td>
+      <td class="num">${x.kWp ? fmt(x.kWp) : '<span class="dim">brak</span>'}</td>
+      <td>${x.battery ? `<span title="Akumulator" style="color:var(--blue)">${icon('battery')}</span><span class="sr">Tak</span>` : '<span class="dim">–</span>'}</td>
+      <td class="num">${fmt(x.power)}</td>
+      <td class="num">${fmt(x.specific)}</td>
+      <td class="num">${fmt(x.today)}</td>
+      <td class="num">${fmt(x.cumulative, 1)}</td>
+      <td class="num">${prodBar(x.pct, x.status)}</td></tr>`).join('');
+
+    document.getElementById('cards').innerHTML = slice.map((x) => `<li><a class="card" href="instalacja.html?id=${x.id}" style="--c:${STATUS[x.status].color}">
+      <span class="nm">${x.name}</span>
+      <span class="pw-now">${x.power == null ? '–' : fmt(x.power, 1) + ' kW'}<small>${x.status === 'nodata' ? 'odczyt ' + x.last : 'teraz'}</small></span>
+      <span class="sub">${x.producer}, ${x.kWp ? fmt(x.kWp, 1) + ' kWp' : 'brak mocy kWp'}${x.today != null ? `, dzisiaj ${fmt(x.today, 1)} kWh` : ''}</span>
+      <span class="bottom">${statusBadge(x.status)}${prodBar(x.pct, x.status)}</span></a></li>`).join('');
+
+    document.getElementById('empty').hidden = rows.length > 0;
+    document.getElementById('total').textContent = `Razem: ${rows.length} z ${D.length}`;
+
+    // stronicowanie
+    const p = state.page, nums = [];
+    for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - p) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
+    document.getElementById('pager').innerHTML =
+      `<button type="button" data-p="${p - 1}" ${p === 1 ? 'disabled' : ''} aria-label="Poprzednia strona">‹</button>` +
+      nums.map((n) => n === '…' ? '<span class="gap">…</span>' : `<button type="button" data-p="${n}" ${n === p ? 'aria-current="page"' : ''}>${n}</button>`).join('') +
+      `<button type="button" data-p="${p + 1}" ${p === pages ? 'disabled' : ''} aria-label="Następna strona">›</button>`;
+  }
+
+  document.getElementById('thead').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = b.dataset.k;
+    if (state.sort === k) state.dir *= -1; else { state.sort = k; state.dir = ['name', 'producer', 'status'].includes(k) ? 1 : -1; }
+    render();
+  });
+  document.getElementById('tbody').addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    const tr = e.target.closest('tr'); if (tr) location.href = 'instalacja.html?id=' + tr.dataset.id;
+  });
+  document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value; state.page = 1; render(); });
+  document.getElementById('producer').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.producer = b.dataset.v; state.page = 1; render(); });
+  statusSel.addEventListener('change', (e) => { state.status = e.target.value; state.page = 1; render(); });
+  document.getElementById('per').addEventListener('change', (e) => { state.per = +e.target.value; state.page = 1; render(); });
+  document.getElementById('pager').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; state.page = +b.dataset.p; render(); });
+  document.getElementById('reset').addEventListener('click', () => { Object.assign(state, { q: '', producer: '', status: '', page: 1 }); document.getElementById('q').value = ''; render(); });
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('status')) state.status = qs.get('status');
+  render();
+})();
+</script>
+</body>
+</html>

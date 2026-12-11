@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>Wariant B: Pulpit – Panel PV</title>
+<meta name="description" content="Wariant B panelu PV SPR Polska: pulpit ze stanem wszystkich instalacji przed listą, rozwinięcie wariantu A.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../wspolne/widoki.css">
+<link rel="stylesheet" href="../a/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="b-skip" href="#tresc">Przejdź do treści</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#pulpit" id="brand"><span id="logo"></span><span class="b-brand-n">SPR Polska</span><small>Panel PV</small></a>
+    <nav class="nav" aria-label="Główna">
+      <a href="#pulpit" data-nav="pulpit">Pulpit</a>
+      <a href="#instalacje" data-nav="instalacje">Instalacje</a>
+      <a href="#alerty" data-nav="alerty">Do sprawdzenia <span class="badge" data-badge></span></a>
+      <a href="#raporty" data-nav="raporty">Raporty</a>
+      <a href="#whatsapp" data-nav="whatsapp">WhatsApp</a>
+    </nav>
+    <div class="top-right">
+      <span class="sync" id="sync" title="Kolektor pobiera dane z portali co 15 minut"></span>
+      <button type="button" class="admin-link b-admin" id="admin" title="Progi statusów i moc kWp ustawia się w panelu admina Django">Panel admina</button>
+      <span class="user"><span class="avatar" aria-hidden="true">MW</span><span>M. Wiśniewski</span></span>
+    </div>
+  </div>
+</header>
+
+<div id="tresc" tabindex="-1">
+
+<!-- ================= Pulpit ================= -->
+<div class="view" data-view="pulpit" hidden>
+  <section class="band b-band" aria-labelledby="h-pulpit">
+    <div class="band-in b-band-in">
+      <div class="b-hello">
+        <h1 id="h-pulpit" tabindex="-1">Pulpit</h1>
+        <p id="hello-sub"></p>
+      </div>
+      <div class="b-actions">
+        <span class="b-fresh" id="fresh"></span>
+        <a class="btn btn-primary" href="#raporty"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Raporty</a>
+        <a class="btn b-btn-dark" href="#whatsapp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5 5.3 15A8 8 0 1 1 9 18.7z"/></svg>WhatsApp</a>
+      </div>
+      <div class="b-kpis" id="kpis"></div>
+    </div>
+  </section>
+
+  <main class="page lift">
+    <div class="dash">
+      <section class="panel p-chart" aria-labelledby="h-chart">
+        <div class="panel-h">
+          <div><h2 id="h-chart">Produkcja na tle oczekiwanej</h2><p id="chart-sub"></p></div>
+          <div class="seg" id="range" role="group" aria-label="Zakres wykresu">
+            <button type="button" data-r="day" aria-pressed="true">Dzień</button>
+            <button type="button" data-r="month" aria-pressed="false">Miesiąc</button>
+            <button type="button" data-r="year" aria-pressed="false">Rok</button>
+          </div>
+        </div>
+        <p class="b-chsum" id="chart-sum"></p>
+        <div class="chart-legend" id="chart-lg"></div>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <section class="panel p-status" aria-labelledby="h-status">
+        <div class="panel-h"><div><h2 id="h-status">Stan instalacji</h2><p>Kliknij status, żeby zobaczyć te instalacje na liście</p></div></div>
+        <div class="b-state">
+          <div class="b-donut" id="donut"></div>
+          <ul class="b-stlist" id="stlist"></ul>
+        </div>
+      </section>
+
+      <section class="panel p-map" aria-labelledby="h-map">
+        <div class="panel-h">
+          <div><h2 id="h-map">Mapa instalacji</h2><p>Kliknij punkt, żeby zobaczyć szczegóły instalacji</p></div>
+          <div class="seg" id="mapf" role="group" aria-label="Które instalacje pokazać na mapie">
+            <button type="button" data-m="all" aria-pressed="true">Wszystkie</button>
+            <button type="button" data-m="bad" aria-pressed="false">Wymagające uwagi</button>
+          </div>
+        </div>
+        <div class="b-map" id="map"></div>
+        <ul class="b-maplg" id="maplg" aria-label="Legenda mapy"></ul>
+      </section>
+
+      <section class="panel p-alerts" aria-labelledby="h-alerts">
+        <div class="panel-h"><div><h2 id="h-alerts">Do sprawdzenia</h2><p>Najpoważniejsze otwarte alerty</p></div></div>
+        <div class="b-asum" id="asum"></div>
+        <ul class="b-alist" id="alist"></ul>
+        <div class="b-pf"><a class="b-more" href="#alerty" id="amore"></a></div>
+      </section>
+
+      <section class="panel p-rank" aria-labelledby="h-rank">
+        <div class="panel-h">
+          <div><h2 id="h-rank">Ranking instalacji</h2><p>Produkcja względem oczekiwanej, średnia z 7 dni</p></div>
+          <div class="seg" id="rankf" role="group" aria-label="Kolejność rankingu">
+            <button type="button" data-k="low" aria-pressed="true">Najsłabsze</button>
+            <button type="button" data-k="high" aria-pressed="false">Najlepsze</button>
+          </div>
+        </div>
+        <ol class="b-rank" id="rank"></ol>
+        <div class="b-pf"><a class="b-more" href="#instalacje/najslabsze" id="rmore">Pełna lista od najsłabszych</a></div>
+      </section>
+
+      <section class="panel p-env" aria-labelledby="h-env">
+        <div class="panel-h">
+          <div><h2 id="h-env">Wartość i środowisko</h2><p>Wszystkie instalacje razem</p></div>
+        </div>
+        <div class="b-envseg"><div class="seg" id="envf" role="group" aria-label="Okres">
+          <button type="button" data-p="day" aria-pressed="false">Dzisiaj</button>
+          <button type="button" data-p="month" aria-pressed="false">Grudzień</button>
+          <button type="button" data-p="year" aria-pressed="true">2026</button>
+        </div></div>
+        <dl class="b-env" id="env"></dl>
+        <p class="b-note" id="envnote"></p>
+      </section>
+
+      <section class="panel p-coll" aria-labelledby="h-coll">
+        <div class="panel-h"><div><h2 id="h-coll">Pobieranie danych z portali</h2><p id="coll-sub"></p></div></div>
+        <ul class="b-coll" id="coll"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ================= Instalacje ================= -->
+<div class="view" data-view="instalacje" hidden>
+  <main class="page">
+    <div class="page-head">
+      <div><h1 tabindex="-1">Instalacje</h1><p id="inst-sub"></p></div>
+    </div>
+    <div class="b-chips" id="chips" role="group" aria-label="Filtruj po statusie"></div>
+    <section class="panel" aria-label="Lista instalacji"><div id="list"></div></section>
+  </main>
+</div>
+
+<!-- ================= Do sprawdzenia ================= -->
+<div class="view" data-view="alerty" hidden>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 tabindex="-1">Do sprawdzenia</h1>
+        <p>Alerty od najpoważniejszych. Po sprawdzeniu instalacji oznacz alert i zapisz w notatce, co ustalono.</p>
+      </div>
+      <label class="search b-asearch"><span class="sr">Szukaj instalacji</span>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="aq" type="search" placeholder="Szukaj instalacji">
+      </label>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Alerty">
+      <button type="button" role="tab" id="t-open" aria-selected="true">Otwarte <span class="cnt" id="c-open"></span></button>
+      <button type="button" role="tab" id="t-done" aria-selected="false">Sprawdzone <span class="cnt" id="c-done"></span></button>
+    </div>
+    <div id="alerts" role="tabpanel"></div>
+  </main>
+</div>
+
+<!-- ================= Raporty ================= -->
+<div class="view" data-view="raporty" hidden>
+  <main class="page">
+    <div class="page-head"><div><h1 tabindex="-1">Raporty</h1><p>Gotowe raporty dla nadzoru, właściciela i klientów. Raport można pobrać od razu albo ustawić wysyłkę co tydzień lub co miesiąc.</p></div></div>
+    <section class="panel b-pad" id="reports"></section>
+  </main>
+</div>
+
+<!-- ================= WhatsApp ================= -->
+<div class="view" data-view="whatsapp" hidden>
+  <main class="page">
+    <div class="page-head"><div><h1 tabindex="-1">Powiadomienia WhatsApp</h1><p>Kto dostaje wiadomości o awariach, alertach i raportach. Wiadomości wychodzą z firmowego numeru SPR Polska.</p></div></div>
+    <section class="panel b-pad" id="wa"></section>
+  </main>
+</div>
+
+</div>
+
+<footer class="b-foot">
+  <span>Wariant B: Pulpit. Makieta na danych wymyślonych, bez prawdziwych instalacji i klientów.</span>
+  <a href="../../index.html">Wszystkie warianty</a>
+</footer>
+
+<nav class="tabbar b-tabbar" aria-label="Główna">
+  <a href="#pulpit" data-nav="pulpit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="4" rx="1"/><rect x="4" y="15" width="6" height="5" rx="1"/><rect x="14" y="12" width="6" height="8" rx="1"/></svg>Pulpit</a>
+  <a href="#instalacje" data-nav="instalacje"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Instalacje</a>
+  <a href="#alerty" data-nav="alerty"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="badge" data-badge></span>Do sprawdzenia</a>
+  <a href="#raporty" data-nav="raporty"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Raporty</a>
+  <a href="#whatsapp" data-nav="whatsapp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5 5.3 15A8 8 0 1 1 9 18.7z"/></svg>WhatsApp</a>
+</nav>
+
+<script src="../../wspolne/dane.js"></script>
+<script src="../../wspolne/wspolne.js"></script>
+<script src="../../wspolne/mapa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

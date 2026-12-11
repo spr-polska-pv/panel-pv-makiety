@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wariant A Panelu PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1B182E; --ink-2:#45425A; --muted:#6E6C80; --line:#E2E2E9; --paper:#ECECF0; --surface:#fff; --orange:#EF7421; --sun:#F1C338; --blue:#1F427F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Manrope", system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+  header.hero { background: var(--ink); color: #fff; padding: 40px 0 44px; position: relative; overflow: hidden;
+    background-image: radial-gradient(700px 300px at 95% -20%, rgba(241,195,56,.32), transparent 62%), radial-gradient(600px 300px at 75% -40%, rgba(239,116,33,.3), transparent 60%); }
+  .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; }
+  .brand svg { width: 36px; height: 36px; }
+  .hero h1 { font-size: 48px; line-height: 1.05; letter-spacing: -.03em; margin: 34px 0 12px; font-weight: 800; }
+  .hero p { margin: 0; max-width: 64ch; color: rgba(255,255,255,.8); font-size: 16px; }
+  .hero .ver { margin-top: 18px; font-size: 13.5px; color: rgba(255,255,255,.6); }
+  nav.toc { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; }
+  nav.toc a { padding: 14px 14px; font-weight: 700; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
+  nav.toc a:hover { color: var(--ink); border-bottom-color: var(--sun); }
+
+  section.blk { padding: 52px 0 12px; }
+  h2 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; font-weight: 800; }
+  .lead { margin: 0 0 22px; max-width: 72ch; color: var(--ink-2); font-size: 15.5px; }
+
+  .dir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .dir > div { background: var(--surface); border-radius: 10px; padding: 20px 22px; border: 1px solid var(--line); }
+  .dir h3 { margin: 0 0 6px; font-size: 16px; }
+  .dir p { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .sw { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .sw span { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .sw i { width: 56px; height: 40px; border-radius: 6px; display: block; border: 1px solid rgba(0,0,0,.06); }
+  .stat-row { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 13px; font-weight: 600; }
+  .stat-row span { display: inline-flex; align-items: center; gap: 7px; }
+  .stat-row i { width: 12px; height: 12px; border-radius: 50%; }
+  .type-sample { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin-top: 10px; line-height: 1.1; }
+  .type-sample small { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-top: 6px; }
+
+  .screen { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+  .desk { background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 0 var(--line), 0 20px 40px -20px rgba(27,24,46,.35); }
+  .desk-bar { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #F6F6F8; border-bottom: 1px solid var(--line); }
+  .desk-bar i { width: 10px; height: 10px; border-radius: 50%; background: #D8D8E0; }
+  .desk-bar span { margin-left: 12px; font-size: 12px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 2px 10px; }
+  .desk-view { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; }
+  .desk-view iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .6)); }
+  .phone-col { display: grid; gap: 14px; justify-items: center; }
+  .phone { width: 300px; height: 630px; border-radius: 42px; background: var(--ink); padding: 11px; box-shadow: 0 20px 40px -18px rgba(27,24,46,.5); }
+  .phone-view { width: 100%; height: 100%; border-radius: 32px; overflow: hidden; position: relative; background: #fff; }
+  .phone-view iframe { position: absolute; top: 0; left: 0; width: 390px; height: 788px; border: 0; transform: scale(.7128); transform-origin: 0 0; }
+  .open { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .open a { font-weight: 700; font-size: 14px; text-decoration: none; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .open a:hover { border-color: var(--ink-2); }
+  .open a.pri { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .notes { margin: 18px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 28px; }
+  .notes li { padding-left: 16px; position: relative; font-size: 14px; color: var(--ink-2); }
+  .notes li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .notes b { color: var(--ink); }
+
+  .qs { counter-reset: q; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 900px; }
+  .qs li { counter-increment: q; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px 16px 62px; position: relative; }
+  .qs li::before { content: counter(q); position: absolute; left: 20px; top: 15px; width: 28px; height: 28px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+  .qs b { display: block; }
+  .qs span { color: var(--ink-2); font-size: 14px; }
+  footer { padding: 48px 0 60px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 980px) {
+    .screen { grid-template-columns: 1fr; }
+    .dir { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    .hero h1 { font-size: 34px; }
+    h2 { font-size: 23px; }
+    .desk { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#E0322A" id="rays"></g><circle cx="20" cy="20" r="10.5" fill="#F5D20F"/></svg>SPR Polska</div>
+    <p style="margin:26px 0 0"><a href="../../index.html" style="color:#F1C338;font-weight:700;text-decoration:none">Wszystkie warianty</a></p>
+    <h1 style="margin-top:14px">Wariant A: Jak FusionSolar</h1>
+    <p>Projekt wyglądu aplikacji do monitoringu instalacji fotowoltaicznych. Kolory i krój pisma pochodzą ze strony spr-polska.eu, a ekran główny ma ten sam układ co strona główna FusionSolar: podsumowanie u góry, lista instalacji pod spodem.</p>
+    <p class="ver">Wersja 2, 11 grudnia 2026. Makiety są klikalne, dane instalacji są wymyślone.</p>
+  </div>
+</header>
+<nav class="toc" aria-label="Spis"><div class="wrap">
+  <a href="#kierunek">Kierunek wizualny</a><a href="#lista">Lista instalacji</a><a href="#szczegoly">Szczegóły instalacji</a><a href="#alerty">Do sprawdzenia</a><a href="#raporty">Raporty</a><a href="#whatsapp">WhatsApp</a><a href="#logowanie">Logowanie</a><a href="#pytania">Pytania do Państwa</a>
+</div></nav>
+
+<main class="wrap">
+  <section class="blk" id="kierunek">
+    <h2>Kierunek wizualny</h2>
+    <p class="lead">Panel ma wyglądać jak część SPR Polska, a nie jak kolejny portal producenta. Bierzemy barwy i krój ze strony firmowej, a układ, do którego serwis jest przyzwyczajony, z FusionSolar.</p>
+    <div class="dir">
+      <div>
+        <h3>Barwy SPR Polska</h3>
+        <p>Grafit z nagłówków strony, pomarańcz z przycisków i słoneczny żółty z menu. Niebieski z logo oznacza produkcję na wykresach.</p>
+        <div class="sw">
+          <span><i style="background:#1B182E"></i>#1B182E</span>
+          <span><i style="background:#EF7421"></i>#EF7421</span>
+          <span><i style="background:#F1C338"></i>#F1C338</span>
+          <span><i style="background:#1F427F"></i>#1F427F</span>
+          <span><i style="background:#F2F2F5"></i>#F2F2F5</span>
+        </div>
+      </div>
+      <div>
+        <h3>Krój Manrope</h3>
+        <p>Ten sam krój co na spr-polska.eu. Cyfry mają stałą szerokość, więc kolumny liczb w tabeli równo się układają.</p>
+        <div class="type-sample">1 284,56 kW<small>Moc bieżąca, produkcja dzisiaj, uzysk skumulowany</small></div>
+      </div>
+      <div>
+        <h3>Statusy instalacji</h3>
+        <p>Pięć statusów z oceny produkcji. Każdy ma kolor, ikonę i nazwę, więc da się je rozróżnić także bez rozpoznawania kolorów.</p>
+        <div class="stat-row">
+          <span><i style="background:#2E9D5B"></i>OK</span>
+          <span><i style="background:#E3A008"></i>Do sprawdzenia</span>
+          <span><i style="background:#D63B2F"></i>Awaria</span>
+          <span><i style="background:#8A8F9C"></i>Brak danych</span>
+          <span><i style="background:#6B5FB5"></i>Brak mocy kWp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="lista">
+    <h2>Lista instalacji</h2>
+    <p class="lead">Ekran główny. U góry ciemny pasek jak w FusionSolar: liczby dla wszystkich instalacji, stan instalacji na wykresie kołowym i skrót alertów. Pod nim tabela z tymi samymi kolumnami co w FusionSolar oraz nową kolumną „produkcja względem oczekiwanej”.</p>
+    <div class="screen">
+      <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><span>panel.spr-polska.eu</span></div><div class="desk-view"><iframe src="lista.html" title="Lista instalacji, komputer" loading="lazy"></iframe></div></div>
+      <div class="phone-col"><div class="phone"><div class="phone-view"><iframe src="lista.html" title="Lista instalacji, telefon" loading="lazy"></iframe></div></div></div>
+    </div>
+    <div class="open"><a class="pri" href="lista.html" target="_blank">Otwórz na pełnym ekranie</a></div>
+    <ul class="notes">
+      <li><b>Kliknięcie statusu w legendzie</b> filtruje tabelę, tak jak w FusionSolar.</li>
+      <li><b>Pasek przy procentach</b> ma znaczniki 70% (próg alarmu) i 100%. Od razu widać, kto jest pod progiem.</li>
+      <li><b>Domyślna kolejność</b>: najpierw awarie i instalacje do sprawdzenia, najsłabsze na górze.</li>
+      <li><b>Na telefonie</b> tabela zamienia się w karty, a menu przechodzi na dół ekranu.</li>
+    </ul>
+  </section>
+
+  <section class="blk" id="szczegoly">
+    <h2>Szczegóły instalacji</h2>
+    <p class="lead">Po kliknięciu instalacji. Na górze jedno zdanie, dlaczego instalacja ma taki status. Wykres pokazuje produkcję na tle oczekiwanej z PVGIS i średnią z 7 dni, z której liczymy status. Poniżej falowniki i alarmy z portalu.</p>
+    <div class="screen">
+      <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><span>panel.spr-polska.eu/instalacje/…</span></div><div class="desk-view"><iframe src="instalacja.html" title="Szczegóły instalacji, komputer" loading="lazy"></iframe></div></div>
+      <div class="phone-col"><div class="phone"><div class="phone-view"><iframe src="instalacja.html" title="Szczegóły instalacji, telefon" loading="lazy"></iframe></div></div></div>
+    </div>
+    <div class="open"><a class="pri" href="instalacja.html" target="_blank">Otwórz na pełnym ekranie</a></div>
+    <ul class="notes">
+      <li><b>Przełącznik 30 dni lub cały rok</b> nad wykresem. Po najechaniu widać wartości z danego dnia.</li>
+      <li><b>Porównanie falowników</b>: jeśli jeden produkuje wyraźnie mniej od pozostałych, dostaje oznaczenie.</li>
+    </ul>
+  </section>
+
+  <section class="blk" id="alerty">
+    <h2>Do sprawdzenia</h2>
+    <p class="lead">Lista dla serwisu, ułożona od najpoważniejszych: awarie, spadki produkcji, brak danych, brak mocy kWp. Każdy alert można oznaczyć jako sprawdzony z notatką, a historia trafia do zakładki „Sprawdzone”.</p>
+    <div class="screen">
+      <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><span>panel.spr-polska.eu/do-sprawdzenia</span></div><div class="desk-view"><iframe src="alerty.html" title="Do sprawdzenia, komputer" loading="lazy"></iframe></div></div>
+      <div class="phone-col"><div class="phone"><div class="phone-view"><iframe src="alerty.html" title="Do sprawdzenia, telefon" loading="lazy"></iframe></div></div></div>
+    </div>
+    <div class="open"><a class="pri" href="alerty.html" target="_blank">Otwórz na pełnym ekranie</a></div>
+    <ul class="notes">
+      <li><b>Oznacz jako sprawdzone</b> otwiera pole notatki w tym samym miejscu, bez przechodzenia na inny ekran.</li>
+      <li><b>Brak mocy kWp</b> ma skrót do panelu admina, gdzie wpisuje się moc ręcznie.</li>
+    </ul>
+  </section>
+
+  <section class="blk" id="raporty">
+    <h2>Raporty</h2>
+    <p class="lead">Raporty dla trzech odbiorców: tygodniowy dla nadzoru, miesięczny dla właściciela i raport jednej instalacji dla klienta. Do tego eksport danych do Excela lub CSV dla działu IT.</p>
+    <div class="screen">
+      <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><span>panel.spr-polska.eu/raporty</span></div><div class="desk-view"><iframe src="raporty.html" title="Raporty, komputer" loading="lazy"></iframe></div></div>
+      <div class="phone-col"><div class="phone"><div class="phone-view"><iframe src="raporty.html" title="Raporty, telefon" loading="lazy"></iframe></div></div></div>
+    </div>
+    <div class="open"><a class="pri" href="raporty.html" target="_blank">Otwórz na pełnym ekranie</a></div>
+    <ul class="notes"><li><b>Podgląd pierwszej strony</b> zmienia się po wyborze rodzaju raportu.</li><li><b>Wysyłka automatyczna</b> e-mailem i powiadomienie na WhatsApp z linkiem do PDF.</li></ul>
+  </section>
+
+  <section class="blk" id="whatsapp">
+    <h2>Powiadomienia WhatsApp</h2>
+    <p class="lead">Grupy odbiorców i to, o czym dostają wiadomość: serwis o awariach, nadzór o alertach i podsumowaniu dnia, właściciel o raporcie, IT o błędach kolektora.</p>
+    <div class="screen">
+      <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><span>panel.spr-polska.eu/powiadomienia</span></div><div class="desk-view"><iframe src="powiadomienia.html" title="Powiadomienia WhatsApp, komputer" loading="lazy"></iframe></div></div>
+      <div class="phone-col"><div class="phone"><div class="phone-view"><iframe src="powiadomienia.html" title="Powiadomienia WhatsApp, telefon" loading="lazy"></iframe></div></div></div>
+    </div>
+    <div class="open"><a class="pri" href="powiadomienia.html" target="_blank">Otwórz na pełnym ekranie</a></div>
+    <ul class="notes"><li><b>Szablony wiadomości</b> muszą być zatwierdzone przez Meta, dlatego mają stały układ.</li><li><b>Podgląd na telefonie</b> pokazuje, jak wiadomość wygląda u odbiorcy.</li></ul>
+  </section>
+
+  <section class="blk" id="logowanie">
+    <h2>Logowanie</h2>
+    <p class="lead">Panel jest dostępny z internetu, więc logowanie jest od pierwszej wersji. Grafika po lewej nawiązuje do zdjęcia farmy o świcie ze strony spr-polska.eu.</p>
+    <div class="screen">
+      <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><span>panel.spr-polska.eu/logowanie</span></div><div class="desk-view"><iframe src="logowanie.html" title="Logowanie, komputer" loading="lazy"></iframe></div></div>
+      <div class="phone-col"><div class="phone"><div class="phone-view"><iframe src="logowanie.html" title="Logowanie, telefon" loading="lazy"></iframe></div></div></div>
+    </div>
+    <div class="open"><a class="pri" href="logowanie.html" target="_blank">Otwórz na pełnym ekranie</a></div>
+  </section>
+
+  <section class="blk" id="pytania">
+    <h2>Pytania do Państwa</h2>
+    <p class="lead">Kilka decyzji, które wpływają na kolejne kroki. Wystarczy krótka odpowiedź przy każdym punkcie.</p>
+    <ol class="qs">
+      <li><b>Przychód w złotych w pasku u góry</b><span>FusionSolar go pokazuje. Pominęliśmy go, bo panel służy serwisowi. Czy jest potrzebny?</span></li>
+      <li><b>Zdjęcie instalacji w tabeli</b><span>W FusionSolar jest miniatura zdjęcia. Zamiast niej daliśmy miejsce na kolumnę „produkcja względem oczekiwanej”. Czy zdjęcia są potrzebne?</span></li>
+      <li><b>Mapa instalacji</b><span>Czy widok mapy (jak w FusionSolar) ma być w pierwszej wersji, czy może poczekać?</span></li>
+      <li><b>Kolejność na liście</b><span>W makiecie najpierw są instalacje z problemami. FusionSolar sortuje po dacie podłączenia. Którą kolejność wolą Państwo na start?</span></li>
+      <li><b>Logo</b><span>W makiecie jest uproszczony znak słońca. Prosimy o plik logo SPR Polska w SVG albo PNG.</span></li>
+    </ol>
+  </section>
+</main>
+<footer class="wrap">Makiety przygotowane dla SPR Polska. Wszystkie nazwy instalacji i liczby są przykładowe.</footer>
+
+<script>
+  document.getElementById('rays').innerHTML = Array.from({ length: 14 }, (_, i) => `<path d="M20 1.5 22 9h-4z" transform="rotate(${i * 360 / 14} 20 20)"/>`).join('');
+  const fit = () => document.querySelectorAll('.desk-view').forEach((v) => v.style.setProperty('--s', v.clientWidth / 1440));
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

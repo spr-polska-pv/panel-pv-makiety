@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B182E">
+<title>WhatsApp – Panel PV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../wspolne/widoki.css">
+<link rel="stylesheet" href="style.css">
+<style>.view { padding: 20px 22px 24px; } @media (max-width: 760px) { .view { padding: 14px; } }</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><div><h1>Powiadomienia WhatsApp</h1><p>Kto dostaje wiadomości o awariach, alertach i raportach. Wiadomości wychodzą z firmowego numeru SPR Polska.</p></div></div>
+  <section class="panel view" id="view"></section>
+</main>
+<script src="../../wspolne/dane.js"></script>
+<script src="../../wspolne/wspolne.js"></script>
+<script src="app.js"></script>
+<script>UI.shell('wa'); W.whatsapp(document.getElementById('view'));</script>
+</body>
+</html>
